@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cartas VIP Generator</title>
+  <script>
+    window.onload = function() {
+      fetch('http://localhost:3000')
+        .catch(() => {
+          alert("⚠️ El backend se está iniciando automáticamente, espera unos segundos y recarga si no funciona al instante.");
+        });
+    };
+  </script>
+</head>
+<body>
+  <h1>Generador de Cartas VIP</h1>
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="pdf" required />
+    <button type="submit">Generar Carta VIP</button>
+  </form>
+
+  <h2 id="tituloDatos" style="display:none; margin-top:20px;">Datos extraídos:</h2>
+  <pre id="datosExtraidos" style="background:#f4f4f4; padding:10px; display:none;"></pre>
+
+  <h2 id="tituloCarta" style="display:none; margin-top:20px;">Carta VIP Generada:</h2>
+  <iframe id="visorCarta" width="100%" height="500px" style="display:none; border:1px solid #ccc; margin-top:10px;"></iframe>
+  <h3 id="mensajeExito" style="display:none; color:green; margin-top:10px;">✅ Carta VIP lista y descargada</h3>
+
+  <script>
+    const uploadForm = document.getElementById('uploadForm');
+    const tituloDatos = document.getElementById('tituloDatos');
+    const datosExtraidos = document.getElementById('datosExtraidos');
+    const tituloCarta = document.getElementById('tituloCarta');
+    const visorCarta = document.getElementById('visorCarta');
+    const mensajeExito = document.getElementById('mensajeExito');
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensajeExito.style.display = 'none';
+
+      const formData = new FormData(uploadForm);
+      const res = await fetch('http://localhost:3000/generate', { method: 'POST', body: formData });
+
+      if (!res.ok) return alert('Error generando la carta.');
+
+      const blob = await res.blob();
+      const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+      const url = URL.createObjectURL(pdfBlob);
+
+      visorCarta.src = url;
+      tituloCarta.style.display = 'block';
+      visorCarta.style.display = 'block';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'carta-vip.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      mensajeExito.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
